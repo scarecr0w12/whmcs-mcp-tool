@@ -1,55 +1,20 @@
-# Build stage
-FROM node:20-alpine AS builder
-
+FROM node:24-alpine AS build
 WORKDIR /app
 
-# Copy package files
-COPY package*.json ./
-
-# Install dependencies
+COPY package.json package-lock.json ./
 RUN npm ci
 
-# Copy source code
 COPY tsconfig.json ./
 COPY src/ ./src/
+RUN npm run build && npm prune --omit=dev
 
-# Build TypeScript
-RUN npm run build
-
-# Production stage
-FROM node:20-alpine AS production
-
+FROM node:24-alpine AS runtime
+ENV NODE_ENV=production
 WORKDIR /app
 
-# Create non-root user for security
-RUN addgroup -g 1001 -S mcpuser && \
-    adduser -S mcpuser -u 1001
+COPY --from=build /app/package.json ./
+COPY --from=build /app/node_modules ./node_modules/
+COPY --from=build /app/dist ./dist/
 
-# Copy package files
-COPY package*.json ./
-
-# Install production dependencies only
-RUN npm ci --only=production && \
-    npm cache clean --force
-
-# Copy built files from builder
-COPY --from=builder /app/dist ./dist
-
-# Set ownership
-RUN chown -R mcpuser:mcpuser /app
-
-# Switch to non-root user
-USER mcpuser
-
-# Environment variables (to be overridden at runtime)
-ENV WHMCS_API_URL=""
-ENV WHMCS_API_IDENTIFIER=""
-ENV WHMCS_API_SECRET=""
-ENV WHMCS_ACCESS_KEY=""
-
-# Health check - verify node process is running
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD node -e "console.log('healthy')" || exit 1
-
-# Run the MCP server
-CMD ["node", "dist/index.js"]
+USER node
+ENTRYPOINT ["node", "/app/dist/index.js"]

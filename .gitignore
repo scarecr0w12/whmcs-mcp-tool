@@ -30,3 +30,21 @@ coverage/
 # Temporary files
 *.tmp
 *.temp
+
+# Local tooling, package output, and offline approval material
+.openclaw/
+*.tgz
+*.pem
+*.key
+*.sig
+.approvals/
+.env.*
+!.env.example
+
+# Local reviews, release builds, operator requests and private working notes
+/artifacts/
+/review/
+/memory/
+*.pub.policy.json
+*.pub
+*.json.sig

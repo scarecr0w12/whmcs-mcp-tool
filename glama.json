@@ -1,7 +1,7 @@
 {
   "$schema": "https://glama.ai/mcp/schemas/server.json",
   "name": "WHMCS MCP Server",
-  "description": "A Model Context Protocol server for managing WHMCS installations - clients, products, billing, tickets, domains, and integrations",
+  "description": "WHMCS 9.x over stdio: 81 admin tools, 3 isolated REST reads, 11 resources, and signed approvals. Read-only by default.",
   "maintainers": [
     "scarecr0w12"
   ],
@@ -16,7 +16,7 @@
     "automation",
     "docker"
   ],
-  "docker_image": "ghcr.io/scarecr0w12/whmcs-mcp-tool:latest",
+  "docker_image": "ghcr.io/scarecr0w12/whmcs-mcp-tool:2.0.0",
   "capabilities": {
     "tools": true,
     "prompts": true,
@@ -40,7 +40,27 @@
     },
     {
       "name": "WHMCS_ACCESS_KEY",
-      "description": "Optional API access key for additional security",
+      "description": "Optional IP-restriction bypass key, normally unset",
+      "required": false
+    },
+    {
+      "name": "WHMCS_READ_ONLY",
+      "description": "Defaults to true. Disabling requires separate credentials and operator approvals.",
+      "required": false
+    },
+    {
+      "name": "WHMCS_ALLOWED_ACTIONS",
+      "description": "Exact comma-separated policy action IDs.",
+      "required": false
+    },
+    {
+      "name": "WHMCS_SENSITIVE_ACTIONS",
+      "description": "Explicit opt-in for restricted views.",
+      "required": false
+    },
+    {
+      "name": "WHMCS_ALLOWED_CLIENT_IDS",
+      "description": "Optional explicit client account IDs for scoped reads. Omit if unused; empty values fail closed.",
       "required": false
     }
   ]

@@ -23,7 +23,7 @@ Fixes #(issue number)
 
 ## Testing
 - [ ] I have tested these changes locally
-- [ ] I have verified the connection to WHMCS works
+- [ ] I ran the offline contract and package tests; the scope of any authorized staging tests is noted separately
 - [ ] I have added/updated documentation as needed
 
 ## Checklist

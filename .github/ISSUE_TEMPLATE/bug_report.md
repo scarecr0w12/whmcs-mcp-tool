@@ -20,19 +20,19 @@ A clear and concise description of what you expected to happen.
 
 ## Error Output
 ```
-Paste any error messages here
+Paste only sanitized errors. Remove keys, request bodies, personal data, signatures and customer content.
 ```
 
 ## Environment
 - OS: [e.g., Ubuntu 22.04, macOS 14, Windows 11]
-- Node.js version: [e.g., 20.10.0]
-- WHMCS version: [e.g., 8.8.0]
-- MCP Server version: [e.g., 1.0.0]
+- Node.js version: [e.g., 24.x]
+- WHMCS version: [e.g., 9.1.x]
+- MCP Server version: [e.g., 2.0.0]
 
 ## Additional Context
 Add any other context about the problem here.
 
 ## Checklist
-- [ ] I have checked the [Configuration Guide](../docs/CONFIGURATION.md)
+- [ ] I have checked the [Configuration Guide](https://github.com/scarecr0w12/whmcs-mcp-tool/blob/main/docs/CONFIGURATION.md)
 - [ ] I have verified my WHMCS API credentials are correct
 - [ ] I have checked the WHMCS activity log for errors

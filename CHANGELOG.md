@@ -7,7 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- `whmcs_get_invoices` - Add 'Overdue' status filter option
+## [2.0.0] - 2026-12-13
+
+### Breaking changes
+
+- **Read-only by default.** The server discovers only allowed tools and resources. Sensitive reads need an extra grant. Writes require explicit actions and single-use Ed25519 operator approval. Use separate API credentials for ordinary admin writes.
+- **Require Node.js 22.14 or newer**, a canonical HTTPS installation URL and complete credentials. Use Node 24 LTS for deployment. Run stdio through a client-managed process without a TTY.
+- **Validate inputs and account boundaries.** Unknown fields, malformed IDs and ambiguous scope are rejected. Client accounts and login users are distinct. Read tools return selected fields rather than raw upstream records. Review [migration steps](docs/MIGRATION.md) before updating clients or prompts.
+- **Install the verified GitHub tarball or container.** Releases replace loose JavaScript files with an installable package and a SHA-256 checksum. This repository does not publish the unscoped package on npm.
+
+### Added
+
+- 81 administrative tool definitions, including 43 reads and 38 controlled mutations, plus three isolated REST v2 customer reads. Preserve the original 62 tool names. Availability of the 11 resources and eight guided prompts follows policy.
+- Scoped account profiles, short-lived record ownership checks, user and permission tools, private ticket notes, ticket recipient previews, attachment validation, domain expiry and availability checks, and service upgrades and module queue summaries.
+- Draft-first invoice creation and line editing, payment reconciliation, account credit history, localized draft quotes, and bounded overdue and cash-flow reports grouped by currency. Invoice preflight respects the configured WHMCS 9.x compliance mode.
+- `whmcs-approve` for independent signing. The optional test profile supports six narrowly defined actions. The operator pins the installation, verification key and up to two test clients in a separate local policy. No test account is enabled by default.
+
+### Fixed
+
+- Corrected invoice filter aliases, numbered line items, payment timestamps, WHOIS and module actions. Kept `Overdue` and added `Payment Pending` handling.
+- Accepted WHMCS 9.1 registrar success envelopes, normalized module queue fields and historical blank gateway records, retained owner flags, and separated zero expiry placeholders from real dates.
+- Removed obsolete client password and credit edits, checked user/client permission pairs and ticket ownership, and fixed string arguments in reporting prompts.
+- Aligned MCP discovery with the package version, propagated account restrictions through Compose, and replaced the credential-dependent smoke script with offline tests.
+
+### Security and verification
+
+- Restrict secret-bearing and administrative fields, redact diagnostics and protocol errors, and enforce timeouts, cancellation and response size limits. Never automatically replay a write with an unknown outcome.
+- Tested scoped reads on WHMCS 9.1.x and independently verified one signed internal note on a designated test account. Other writes were simulated. See [validation and limitations](docs/VALIDATION.md) and the [API reference](docs/API_REFERENCE.md).
 
 ## [1.2.1] - 2026-03-11
 
@@ -158,7 +184,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Environment variable configuration via dotenv
 - VS Code MCP integration configuration
 
-[Unreleased]: https://github.com/scarecr0w12/whmcs-mcp-tool/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/scarecr0w12/whmcs-mcp-tool/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/scarecr0w12/whmcs-mcp-tool/compare/v1.2.1...v2.0.0
 [1.2.1]: https://github.com/scarecr0w12/whmcs-mcp-tool/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/scarecr0w12/whmcs-mcp-tool/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/scarecr0w12/whmcs-mcp-tool/compare/v1.0.0...v1.1.0

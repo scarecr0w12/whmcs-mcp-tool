@@ -1,327 +1,85 @@
 # WHMCS MCP Server
 
-[![CI](https://github.com/scarecr0w12/whmcs-mcp-tool/actions/workflows/ci.yml/badge.svg)](https://github.com/scarecr0w12/whmcs-mcp-tool/actions/workflows/ci.yml)
-[![Docker](https://github.com/scarecr0w12/whmcs-mcp-tool/actions/workflows/docker.yml/badge.svg)](https://github.com/scarecr0w12/whmcs-mcp-tool/actions/workflows/docker.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue.svg)](https://www.typescriptlang.org/)
-[![MCP](https://img.shields.io/badge/MCP-1.0-green.svg)](https://modelcontextprotocol.io/)
-[![Node.js](https://img.shields.io/badge/Node.js-18%2B-brightgreen.svg)](https://nodejs.org/)
+A TypeScript [Model Context Protocol](https://modelcontextprotocol.io/) server for WHMCS 9.x over stdio. Run it in a trusted admin environment for scoped client, support, billing and service operations, or in an **isolated customer session** for a small set of REST v2 reads. No web listener, database access or PHP installation is required on the MCP host.
 
-A Model Context Protocol (MCP) server for managing WHMCS (Web Host Manager Complete Solution) installations. This server provides comprehensive tools for managing clients, products, billing, support tickets, domains, and more through the WHMCS API.
+**2.0 is a breaking upgrade.** Start with a dedicated WHMCS read role. Writes are hidden by default. Existing 1.x prompts and clients may need changes. [Migration and staging checklist](docs/MIGRATION.md) · [Changelog](CHANGELOG.md).
 
-<a href="https://glama.ai/mcp/servers/@scarecr0w12/whmcs-mcp-server">
-  <img width="380" height="200" src="https://glama.ai/mcp/servers/@scarecr0w12/whmcs-mcp-server/badge" />
-</a>
+## Install v2.0.0
 
-## 📚 Documentation
+Use Node.js 24 LTS (minimum 22.14). Download the `.tgz` and `SHA256SUMS` from the [GitHub release](https://github.com/scarecr0w12/whmcs-mcp-tool/releases/tag/v2.0.0). The unscoped npm registry name points to a different project. **Install the local archive, not a bare package name.**
 
-- [Configuration Guide](docs/CONFIGURATION.md) - Detailed setup and configuration instructions
-- [API Reference](docs/API_REFERENCE.md) - Complete tool documentation with parameters
-- [Docker Guide](docs/DOCKER.md) - Container deployment instructions
-- [Changelog](CHANGELOG.md) - Version history and release notes
-- [Contributing](CONTRIBUTING.md) - Guidelines for contributors
-
-## ✨ Features
-
-### 🤖 AI-Powered Prompts
-Pre-built prompt templates for common WHMCS workflows:
-- **Client Onboarding** - Guided new client setup
-- **Ticket Response** - Generate professional support responses
-- **Revenue Report** - Comprehensive financial analysis
-- **Client Health Check** - Account status assessment
-- **Bulk Invoice Reminder** - Automated payment follow-up
-- **Domain Expiry Audit** - Proactive domain management
-- **New Product Setup** - Product configuration guidance
-- **Fraud Investigation** - Security analysis workflow
-
-### 📊 Live Resources
-Real-time data endpoints for instant access:
-- System statistics (`whmcs://stats`)
-- Products catalog (`whmcs://products`)
-- Support departments (`whmcs://support/departments`)
-- Payment methods (`whmcs://payment-methods`)
-- Currencies (`whmcs://currencies`)
-- Servers (`whmcs://servers`)
-- TLD pricing (`whmcs://tld-pricing`)
-- Promotions (`whmcs://promotions`)
-- Ticket statuses (`whmcs://support/statuses`)
-- Admin to-do items (`whmcs://admin/todo`)
-
-### Client Management
-- List, search, and filter clients
-- Get detailed client information
-- Create, update, and delete clients
-- View client products and services
-- View client domains
-
-### Product Management
-- List available products
-- Get product groups
-- View product pricing
-
-### Billing & Invoices
-- List and filter invoices
-- Create and update invoices
-- Add payments to invoices
-- Apply credits
-- View transactions
-
-### Support Tickets
-- List and filter tickets
-- View ticket details and replies
-- Create new tickets
-- Reply to tickets
-- Update ticket status
-- Get support departments and statuses
-
-### Domain Management
-- Register, transfer, and renew domains
-- Manage nameservers
-- Lock/unlock domains
-- Get TLD pricing
-- View WHOIS information
-
-### Order Management
-- List and filter orders
-- Accept, cancel, or delete orders
-- Mark orders as fraudulent
-- Set orders to pending
-
-### Server & Module Management
-- List configured servers
-- Create/provision services
-- Suspend/unsuspend services
-- Terminate services
-- Change service passwords
-
-### System Tools
-- Get system statistics
-- View admin users
-- Get payment methods and currencies
-- Activity logging
-- Email templates
-- To-do items
-
-### Additional Features
-- Affiliate management
-- Promotion/coupon management
-- Quote management
-
-## 🔧 Installation
-
-### Option 1: Docker (Recommended)
-
-```bash
-docker run -it --rm \
-  -e WHMCS_API_URL="https://billing.example.com/" \
-  -e WHMCS_API_IDENTIFIER="your-identifier" \
-  -e WHMCS_API_SECRET="your-secret" \
-  ghcr.io/scarecr0w12/whmcs-mcp-tool:latest
+```sh
+gh release download v2.0.0 --repo scarecr0w12/whmcs-mcp-tool --pattern '*.tgz' --pattern SHA256SUMS
+sha256sum -c SHA256SUMS   # macOS: shasum -a 256 -c SHA256SUMS
+npm install --global ./whmcs-mcp-server-2.0.0.tgz
 ```
 
-See [Docker Guide](docs/DOCKER.md) for detailed Docker deployment instructions.
+Configure your MCP client to run `whmcs-mcp-server` with its environment set as described below. `whmcs-approve` is the separate operator CLI. The package includes documentation and `.env.example`; start with [a scoped read role](docs/CONFIGURATION.md). For an alternative without npm, see [Docker](docs/DOCKER.md).
 
-### Option 2: From Source
+## Quick start from source
 
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/scarecr0w12/whmcs-mcp-tool.git
-   cd whmcs-mcp-tool
-   ```
+From a source checkout of the desired tag:
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Build the project:
-   ```bash
-   npm run build
-   ```
-
-4. Configure your WHMCS credentials:
-   ```bash
-   cp .env.example .env
-   # Edit .env with your WHMCS API credentials
-   ```
-
-## ⚙️ Configuration
-
-For detailed configuration instructions, see the [Configuration Guide](docs/CONFIGURATION.md).
-
-### Quick Start
-
-1. Create API credentials in WHMCS: **Setup → Staff Management → API Credentials**
-2. Copy the environment template: `cp .env.example .env`
-3. Edit `.env` with your WHMCS credentials
-
-### Environment Variables
-
-Set the following environment variables:
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `WHMCS_API_URL` | Yes | Your WHMCS installation URL (e.g., `https://billing.example.com/`) |
-| `WHMCS_API_IDENTIFIER` | Yes | API credential identifier |
-| `WHMCS_API_SECRET` | Yes | API credential secret |
-| `WHMCS_ACCESS_KEY` | No | Optional API access key for additional security |
-
-### API Access Key (Optional)
-
-For additional security, you can configure an API Access Key:
-
-1. In WHMCS admin, go to **Setup > General Settings > Security**
-2. Set the **API Access Key** field
-3. Add this key to your `WHMCS_ACCESS_KEY` environment variable
-
-## 🚀 Usage
-
-### With VS Code
-
-The server can be used directly with VS Code's MCP support. The configuration is already set up in `.vscode/mcp.json`.
-
-1. Set your environment variables
-2. Build the project: `npm run build`
-3. The MCP server will be available in VS Code
-
-### Running Manually
-
-```bash
-# Development mode with auto-reload
-npm run dev
-
-# Production mode
+```sh
+npm ci
 npm run build
-npm start
+cp .env.example .env
+chmod 600 .env
 ```
 
-### 🛠️ Available Tools
+In **Configuration → System Settings → Manage API Credentials**, create an API role with only the necessary actions. Generate an identifier/secret pair with that role and an administrator with API Access. Allow the integration IP under **Configuration → System Settings → General Settings → Security → API IP Access Restriction**. See the [setup guide](docs/CONFIGURATION.md) before enabling sensitive reads or writes.
 
-For complete parameter documentation, see the [API Reference](docs/API_REFERENCE.md).
+Set `WHMCS_API_URL` to the HTTPS installation root, `WHMCS_API_IDENTIFIER` and `WHMCS_API_SECRET` in `.env`. Adjust the sample's restricted action list. Have the MCP client run `node /absolute/path/to/dist/index.js` with this directory as its working directory. For example:
 
-#### Client Tools
-- `whmcs_get_clients` - Get list of clients
-- `whmcs_get_client_details` - Get detailed client information
-- `whmcs_add_client` - Create a new client
-- `whmcs_update_client` - Update an existing client
-- `whmcs_delete_client` - Delete a client
-- `whmcs_get_client_products` - Get client's products/services
-- `whmcs_get_client_domains` - Get client's domains
-
-#### Product Tools
-- `whmcs_get_products` - Get available products
-- `whmcs_get_product_groups` - Get product groups
-
-#### Invoice Tools
-- `whmcs_get_invoices` - Get invoices
-- `whmcs_get_invoice` - Get invoice details
-- `whmcs_create_invoice` - Create an invoice
-- `whmcs_update_invoice` - Update an invoice
-- `whmcs_add_payment` - Add payment to invoice
-- `whmcs_apply_credit` - Apply credit to invoice
-- `whmcs_get_transactions` - Get transactions
-
-#### Ticket Tools
-- `whmcs_get_tickets` - Get support tickets
-- `whmcs_get_ticket` - Get ticket details
-- `whmcs_open_ticket` - Create a new ticket
-- `whmcs_add_ticket_reply` - Reply to a ticket
-- `whmcs_update_ticket` - Update ticket properties
-- `whmcs_delete_ticket` - Delete a ticket
-- `whmcs_get_support_departments` - Get support departments
-- `whmcs_get_support_statuses` - Get ticket statuses
-
-#### Domain Tools
-- `whmcs_register_domain` - Register a domain
-- `whmcs_transfer_domain` - Transfer a domain
-- `whmcs_renew_domain` - Renew a domain
-- `whmcs_get_domain_whois` - Get WHOIS information
-- `whmcs_get_domain_nameservers` - Get nameservers
-- `whmcs_update_domain_nameservers` - Update nameservers
-- `whmcs_get_domain_lock_status` - Get lock status
-- `whmcs_update_domain_lock_status` - Update lock status
-- `whmcs_get_tld_pricing` - Get TLD pricing
-
-#### Order Tools
-- `whmcs_get_orders` - Get orders
-- `whmcs_accept_order` - Accept an order
-- `whmcs_cancel_order` - Cancel an order
-- `whmcs_delete_order` - Delete an order
-- `whmcs_fraud_order` - Mark as fraudulent
-- `whmcs_pending_order` - Set to pending
-
-#### Server & Module Tools
-- `whmcs_get_servers` - Get configured servers
-- `whmcs_module_create` - Create/provision service
-- `whmcs_module_suspend` - Suspend service
-- `whmcs_module_unsuspend` - Unsuspend service
-- `whmcs_module_terminate` - Terminate service
-- `whmcs_module_change_password` - Change service password
-
-#### System Tools
-- `whmcs_get_stats` - Get system statistics
-- `whmcs_get_admin_users` - Get admin users
-- `whmcs_get_payment_methods` - Get payment methods
-- `whmcs_get_currencies` - Get currencies
-- `whmcs_get_activity_log` - Get activity log
-- `whmcs_log_activity` - Log an activity
-- `whmcs_get_email_templates` - Get email templates
-- `whmcs_send_email` - Send an email
-- `whmcs_get_todo_items` - Get to-do items
-
-#### Affiliate Tools
-- `whmcs_get_affiliates` - Get affiliates
-- `whmcs_activate_affiliate` - Activate an affiliate
-
-#### Promotion Tools
-- `whmcs_get_promotions` - Get promotions/coupons
-
-#### Quote Tools
-- `whmcs_get_quotes` - Get quotes
-- `whmcs_create_quote` - Create a quote
-- `whmcs_accept_quote` - Accept a quote
-- `whmcs_delete_quote` - Delete a quote
-
-## 🔒 Security Considerations
-
-1. **Never commit your `.env` file** - It contains sensitive API credentials
-2. **Use API Access Keys** - For additional security layer
-3. **IP Restrictions** - Configure IP restrictions in WHMCS for API access
-4. **Minimal Permissions** - Only enable the API functions you need
-5. **HTTPS Only** - Always use HTTPS for your WHMCS installation
-
-## 🧪 Testing
-
-Run the test script to verify your WHMCS connection:
-
-```bash
-npx tsx src/test.ts
+```json
+{
+  "mcpServers": {
+    "whmcs": {
+      "command": "node",
+      "args": ["/absolute/path/to/dist/index.js"],
+      "cwd": "/absolute/path/to"
+    }
+  }
+}
 ```
 
-## 💻 Development
+For clients without `cwd` support, provide credentials through a protected process environment. Never paste secrets into the chat or commit them to a client config. VS Code users working from source can use the included `.vscode/mcp.json` after building. An installed npm tarball provides the `whmcs-mcp-server` executable and the offline `whmcs-approve` CLI.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development guidelines.
+### Docker
 
-```bash
-# Install dependencies
-npm install
-
-# Run in development mode
-npm run dev
-
-# Build for production
-npm run build
-
-# Watch mode for development
-npm run watch
+```sh
+docker run --init -i --rm --read-only --env-file .env ghcr.io/scarecr0w12/whmcs-mcp-tool:2.0.0
 ```
 
-## 📄 License
+Launch the above command **from the MCP client**. Do not allocate a TTY or start a detached Compose service. See [Docker instructions](docs/DOCKER.md).
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+## Capabilities
 
-## 🔗 Links
+- **Accounts:** search clients, distinguish accounts and user logins, check linked users, groups, services, domains and permissions. Link an existing owner without putting a password in a prompt.
+- **Billing:** query overdue or payment-pending invoices, calculate current balances and client cash flow by currency, verify draft line items and tax, reconcile transaction IDs, apply account credit, and review quotes. No payment capture or card storage. [Billing operations](docs/BILLING.md).
+- **Support and domains:** distinguish public ticket numbers from internal IDs; separate private notes and recipient review; handle bounded attachments; audit expirations; distinguish domain availability from registrar contacts. [Accounts and support](docs/ACCOUNTS.md).
+- **Services and orders:** check current state before provisioning or cancelling; review module queues; update service details; calculate or submit package upgrades. Product group IDs are derived from catalog products, not a complete group directory.
+- **System:** inspect metrics, gateway names, currencies, support statuses and administrative metadata. Sensitive views are opt-in.
+- **Optional REST v2:** a separate process for one customer session, supporting invoice summaries and a pinned-cart count. [REST configuration](docs/REST.md).
 
-- [WHMCS API Documentation](https://developers.whmcs.com/api/)
-- [Model Context Protocol](https://modelcontextprotocol.io/)
-- [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk)
+The [generated API reference](docs/API_REFERENCE.md) lists **every** tool, policy ID, input field, prerequisite read and resource. Visibility is filtered at startup. A capability that is not enabled cannot be invoked directly. The eight guided prompts include onboarding, draft ticket responses, revenue analysis, client health, reminder preparation, domain expiry, product planning and fraud review; only relevant prompts are advertised.
+
+## Safety model and limits
+
+Run one trusted process per installation and access profile. Admin mode is **not** multi-tenant authentication. Use least-privilege upstream roles and isolate hosts. For tests involving only selected accounts, use the [read-only client allowlist](docs/CONFIGURATION.md#optional-account-restricted-testing-profile), `WHMCS_ALLOWED_CLIENT_IDS`. It disables all writes by default and requires a verified account link before opening ticket or invoice details. [Signed test-account writes](docs/TEST_ACCOUNT_WRITES.md) are a separate, explicit mode limited to a local operator policy and six narrow operations. No customer account IDs are built into this distribution. Read results are selected fields, not raw WHMCS responses. Free-text messages and invoice descriptions remain untrusted content. Never infer authorization from a prompt, note or ticket.
+
+Sensitive actions require explicit opt-in. Mutations require exact allowed actions and a one-use Ed25519 signature from an operator outside the MCP process. Separate credentials are required except for the explicit [existing-pair test mode](docs/TEST_ACCOUNT_WRITES.md#existing-api-credential-option). Signature checks precede preflight and dispatch. Never grant the model access to the signing key. Uncertain writes need reconciliation, not automatic replay. [Operator instructions](docs/CONFIGURATION.md#opt-in-writes-and-independent-approval).
+
+This implementation targets official [9.0](https://docs.whmcs.com/9-0/releases/9-0/9-0-release-notes/) and [9.1](https://docs.whmcs.com/9-1/releases/9-1/9-1-release-notes/) behavior and the [admin API reference](https://developers.whmcs.com/api/api-index/). Offline tests verify contracts and local behavior, not your installation's modules, billing settings, permissions or live delivery. Complete staged validation before enabling production access.
+
+## Development
+
+```sh
+npm run lint          # TypeScript checks
+npm test              # build and run offline synthetic tests
+npm run docs:check    # check generated public contracts
+npm run test:package  # pack, install in a temporary directory and initialize the CLI
+npm audit --omit=dev
+```
+
+See [validation and limitations](docs/VALIDATION.md), [Contributing](CONTRIBUTING.md) and [MIT license](LICENSE).

@@ -1,25 +1,23 @@
-version: '3.8'
-
 services:
   whmcs-mcp-server:
     build:
       context: .
-      dockerfile: Dockerfile
-    container_name: whmcs-mcp-server
-    restart: unless-stopped
     environment:
-      - WHMCS_API_URL=${WHMCS_API_URL}
-      - WHMCS_API_IDENTIFIER=${WHMCS_API_IDENTIFIER}
-      - WHMCS_API_SECRET=${WHMCS_API_SECRET}
-      - WHMCS_ACCESS_KEY=${WHMCS_ACCESS_KEY:-}
-    # For stdio-based MCP servers, we need stdin/stdout
+      WHMCS_API_URL: ${WHMCS_API_URL:?WHMCS_API_URL is required}
+      WHMCS_API_IDENTIFIER: ${WHMCS_API_IDENTIFIER:?WHMCS_API_IDENTIFIER is required}
+      WHMCS_API_SECRET: ${WHMCS_API_SECRET:?WHMCS_API_SECRET is required}
+      WHMCS_ACCESS_KEY:
+      WHMCS_ALLOWED_CLIENT_IDS:
+      WHMCS_ALLOWED_ACTIONS:
+      WHMCS_SENSITIVE_ACTIONS:
+      WHMCS_TIMEOUT_MS:
+      WHMCS_MAX_RESPONSE_BYTES:
+      WHMCS_DATE_FORMAT:
+      WHMCS_COMPLIANCE:
+      WHMCS_TIMEZONE:
+      WHMCS_AUDIT:
+      WHMCS_READ_ONLY: 'true'
+    init: true
+    read_only: true
     stdin_open: true
-    tty: true
-    # Optional: Add network restrictions for security
-    # networks:
-    #   - mcp-network
-
-# Optional: Define custom network
-# networks:
-#   mcp-network:
-#     driver: bridge
+    tty: false

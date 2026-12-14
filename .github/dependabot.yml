@@ -29,3 +29,15 @@ updates:
       prefix: "ci"
     labels:
       - "ci"
+
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    ignore:
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: "docker"
+    labels:
+      - "dependencies"
