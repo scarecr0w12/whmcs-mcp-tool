@@ -42,6 +42,7 @@ jobs:
           npm run format:check
           npm run lint
           npm test
+          node scripts/check-catalog.mjs
           npm run docs:check
 
       - name: Verify the tarball and extract matching release notes

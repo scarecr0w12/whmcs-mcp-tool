@@ -27,7 +27,7 @@ Paste only sanitized errors. Remove keys, request bodies, personal data, signatu
 - OS: [e.g., Ubuntu 22.04, macOS 14, Windows 11]
 - Node.js version: [e.g., 24.x]
 - WHMCS version: [e.g., 9.1.x]
-- MCP Server version: [e.g., 2.0.0]
+- MCP Server version: [e.g., 2.1.0]
 
 ## Additional Context
 Add any other context about the problem here.

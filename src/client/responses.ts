@@ -95,7 +95,9 @@ const stats =
 const invoice =
     'invoiceid invoicenum userid date duedate datepaid status paymentmethod subtotal credit tax tax2 total balance taxrate taxrate2 currencycode currency';
 const ticket = 'ticketid tid deptid deptname userid date subject status priority lastreply flag service';
-const writeIds: Record<string, string> = {
+export const writeFields =
+    'clientid owner_user_id user_id serviceid ticketid tid id quoteid invoiceid status amount invoicepaid newbalance affiliateid orderid newproductid price';
+export const writeIds: Readonly<Record<string, string>> = {
     AddClient: 'clientid',
     UpdateClient: 'clientid',
     UpdateUser: 'user_id',
@@ -333,10 +335,7 @@ export function project(action: string, data: Params, write: boolean): Params {
     if (write)
         return {
             ...result,
-            ...fields(
-                data,
-                'clientid owner_user_id user_id serviceid ticketid tid id quoteid invoiceid status amount invoicepaid newbalance affiliateid orderid newproductid price'
-            ),
+            ...fields(data, writeFields),
         };
     const spec = lists[action];
     if (spec) {

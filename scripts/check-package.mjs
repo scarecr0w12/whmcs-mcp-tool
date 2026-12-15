@@ -93,6 +93,38 @@ async function smoke(command, args, cwd) {
     if (protocolError) throw protocolError;
 }
 
+async function checkCli(command, args, cwd) {
+    const env = { PATH: process.env.PATH, ...smokeEnv, WHMCS_ALLOWED_ACTIONS: 'GetCurrencies' };
+    const doctor = await run(command, [...args, '--doctor'], { cwd, env, timeout: 15000 });
+    assert.equal(doctor.stdout, '');
+    assert.match(doctor.stderr, /1 read, 0 writes/);
+    assert.doesNotMatch(doctor.stderr, /package-check-id|package-check-secret|example.invalid/);
+    const transport = new StdioClientTransport({
+        command,
+        args: [...args, '--discover', 'support'],
+        cwd,
+        env: {},
+    });
+    const client = new Client({ name: 'package-preview', version: '1' });
+    try {
+        await client.connect(transport);
+        const { tools } = await client.listTools();
+        assert.deepEqual(tools.map((t) => t.name).sort(), [
+            'whmcs_get_client_details',
+            'whmcs_get_client_products',
+            'whmcs_get_ticket',
+            'whmcs_get_tickets',
+        ]);
+        assert.ok(tools.every((t) => t.title && t.outputSchema?.type === 'object' && t.annotations.readOnlyHint));
+        assert.match(client.getInstructions(), /Offline discovery only/);
+        const denied = await client.callTool({ name: 'whmcs_get_tickets', arguments: { clientid: 71 } });
+        assert.ok(denied.isError);
+        assert.match(denied.content[0].text, /Offline discovery only/);
+    } finally {
+        await client.close();
+    }
+}
+
 async function checkPackage(scratch, outputDir) {
     const [packed] = JSON.parse(
         await npm(
@@ -120,7 +152,14 @@ async function checkPackage(scratch, outputDir) {
         );
         assert.ok(!/^dist\/(?:.*\/)?(?:test|.*\.test)\./.test(path), `test file shipped: ${path}`);
     }
-    for (const path of ['package.json', 'README.md', 'LICENSE', ...Object.values(manifest.bin)]) {
+    for (const path of [
+        'package.json',
+        'README.md',
+        'LICENSE',
+        'docs/API_REFERENCE.md',
+        'docs/PROFILES.md',
+        ...Object.values(manifest.bin),
+    ]) {
         assert.ok(paths.has(path.replace(/^\.\//, '')), `missing packed file: ${path}`);
     }
 
@@ -164,15 +203,18 @@ async function checkPackage(scratch, outputDir) {
         await access(join(modules, '.bin', windows ? `${name}.cmd` : name), constants.X_OK);
     }
     // POSIX runs the npm-installed executable. Windows .cmd shims need a shell, so run the same target directly.
-    await (windows
-        ? smoke(process.execPath, [join(modules, manifest.name, manifest.bin[manifest.name])], consumer)
-        : smoke(bin, [], consumer));
+    const command = windows ? process.execPath : bin;
+    const args = windows ? [join(modules, manifest.name, manifest.bin[manifest.name])] : [];
+    await smoke(command, args, consumer);
+    await checkCli(command, args, consumer);
 
     if (outputDir) {
         await mkdir(outputDir, { recursive: true });
         await copyFile(archive, join(outputDir, packed.filename), constants.COPYFILE_EXCL);
     }
-    console.log(`Verified ${packed.filename}: installed CLI, stdio handshake, and default read-only tools.`);
+    console.log(
+        `Verified ${packed.filename}: installed CLI, doctor, inert preview, stdio handshake and default read-only tools.`
+    );
 }
 
 const {

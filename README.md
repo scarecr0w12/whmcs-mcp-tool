@@ -2,19 +2,31 @@
 
 A TypeScript [Model Context Protocol](https://modelcontextprotocol.io/) server for WHMCS 9.x over stdio. Run it in a trusted admin environment for scoped client, support, billing and service operations, or in an **isolated customer session** for a small set of REST v2 reads. No web listener, database access or PHP installation is required on the MCP host.
 
-**2.0 is a breaking upgrade.** Start with a dedicated WHMCS read role. Writes are hidden by default. Existing 1.x prompts and clients may need changes. [Migration and staging checklist](docs/MIGRATION.md) · [Changelog](CHANGELOG.md).
+**Moving from 1.x is a breaking upgrade.** Start with a dedicated WHMCS read role. Writes are hidden by default. Existing 1.x prompts and clients may need changes. [Migration and staging checklist](docs/MIGRATION.md) · [Changelog](CHANGELOG.md).
 
-## Install v2.0.0
+## Choose the smallest useful tool set
 
-Use Node.js 24 LTS (minimum 22.14). Download the `.tgz` and `SHA256SUMS` from the [GitHub release](https://github.com/scarecr0w12/whmcs-mcp-tool/releases/tag/v2.0.0). The unscoped npm registry name points to a different project. **Install the local archive, not a bare package name.**
+**v2.1.0** adds a [read-only profile guide](docs/PROFILES.md), offline discovery, local diagnostics and typed results. Start with [connectivity](docs/PROFILES.md#connectivity) (1 read), [domains](docs/PROFILES.md#domains) (3), [support](docs/PROFILES.md#support) (4) or [billing](docs/PROFILES.md#billing) (8). The account-restricted recipes require explicit approved client IDs. The [API reference](docs/API_REFERENCE.md) has a synthetic request and result for each of the 81 admin and 3 separate REST definitions. The catalog is **not** a grant: the unfiltered ordinary admin default is 25 reads; the sample environment narrows that to 6.
+
+## Install v2.1.0
+
+Use Node.js 24 LTS (minimum 22.14). Download the `.tgz` and `SHA256SUMS` from the [GitHub release](https://github.com/scarecr0w12/whmcs-mcp-tool/releases/tag/v2.1.0). The unscoped npm registry name points to a different project. **Install the local archive, not a bare package name.**
 
 ```sh
-gh release download v2.0.0 --repo scarecr0w12/whmcs-mcp-tool --pattern '*.tgz' --pattern SHA256SUMS
+gh release download v2.1.0 --repo scarecr0w12/whmcs-mcp-tool --pattern '*.tgz' --pattern SHA256SUMS
 sha256sum -c SHA256SUMS   # macOS: shasum -a 256 -c SHA256SUMS
-npm install --global ./whmcs-mcp-server-2.0.0.tgz
+npm install --global ./whmcs-mcp-server-2.1.0.tgz
 ```
 
 Configure your MCP client to run `whmcs-mcp-server` with its environment set as described below. `whmcs-approve` is the separate operator CLI. The package includes documentation and `.env.example`; start with [a scoped read role](docs/CONFIGURATION.md). For an alternative without npm, see [Docker](docs/DOCKER.md).
+
+## Preview and verify
+
+1. **No credentials:** point an MCP client at `whmcs-mcp-server` with `args: ["--discover", "support"]` to preview four read tools. Without a profile name, `--discover` previews the six-tool starter. It ignores your installation, `.env` and credentials. It cannot perform a tool call or read resource contents. Use [other profiles](docs/PROFILES.md) the same way.
+2. **Local configuration:** provision the HTTPS installation root and a dedicated read credential in a protected environment. For the smallest first check, set `WHMCS_READ_ONLY=true` and `WHMCS_ALLOWED_ACTIONS=GetCurrencies`. Run `whmcs-mcp-server --doctor` from the same working directory and with the same environment as the client. It checks setup locally, not API access. Expect one read and zero writes.
+3. **Live connectivity:** launch through your MCP client **without flags**. Confirm that the one-tool profile lists `whmcs_get_currencies` and `whmcs://currencies`. On an authorized test installation, call `whmcs_get_currencies` with `{}`. Look for `result: "success"` and the configured currencies. No client records or writes are necessary. Only then switch to the selected operational profile and recheck discovery.
+
+With a source build, substitute `node /absolute/path/to/dist/index.js` for `whmcs-mcp-server`. A terminal waiting during stdio discovery is normal; use an MCP client to send `initialize` and `tools/list`.
 
 ## Quick start from source
 
@@ -48,7 +60,7 @@ For clients without `cwd` support, provide credentials through a protected proce
 ### Docker
 
 ```sh
-docker run --init -i --rm --read-only --env-file .env ghcr.io/scarecr0w12/whmcs-mcp-tool:2.0.0
+docker run --init -i --rm --read-only --env-file .env ghcr.io/scarecr0w12/whmcs-mcp-tool:2.1.0
 ```
 
 Launch the above command **from the MCP client**. Do not allocate a TTY or start a detached Compose service. See [Docker instructions](docs/DOCKER.md).
@@ -77,7 +89,8 @@ This implementation targets official [9.0](https://docs.whmcs.com/9-0/releases/9
 ```sh
 npm run lint          # TypeScript checks
 npm test              # build and run offline synthetic tests
-npm run docs:check    # check generated public contracts
+npm run catalog:check # validate schemas, fixtures and discovery snapshots
+npm run docs:check    # check generated reference and profile guide
 npm run test:package  # pack, install in a temporary directory and initialize the CLI
 npm audit --omit=dev
 ```

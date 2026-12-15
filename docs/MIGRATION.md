@@ -1,4 +1,12 @@
-# Moving from 1.x to 2.0
+# Upgrading WHMCS MCP Server
+
+## From 2.0 to 2.1
+
+Existing tool names, permissions, credential flows and argument conventions are retained. Restart the **MCP process** after upgrading and refresh cached schemas. Inputs now publish selector combinations; in restricted mode the ticket list no longer advertises the unusable guest email field. Every result has an explicit contract. Unexpected projected data is withheld, and an uncertain mutation must be reconciled, not retried. Examples in the [reference](API_REFERENCE.md) are not operator approvals.
+
+If using Docker, review [policy forwarding](DOCKER.md#configure-credentials) before changing images. Replace credential-only `--env` flags with a protected complete profile. Check `--doctor`, compare `tools/list` with the expected tools and verify restricted accounts cannot discover global directories. No preset is applied automatically; the new `--discover` flag is only for a non-operational preview. Use a new process and fresh approvals for writes.
+
+## Moving from 1.x to 2.0
 
 The switch is intentionally breaking. Keep the working 1.x configuration and release artifact available for rollback. Do not copy a broad admin role into the new deployment. Use a disposable WHMCS instance with synthetic records and outbound delivery disabled first.
 
@@ -17,7 +25,7 @@ Set `WHMCS_ALLOWED_CLIENT_IDS` on a dedicated read-only process. The separate [s
 
 ## Install and roll back
 
-Install the exact GitHub release archive following the [installation guide](../README.md#install-v200); the unscoped npm name is unrelated. Do not reuse approvals from an earlier build. Pin the tag or a container digest and keep a pre-upgrade copy of your client configuration. Review the [tested scope](VALIDATION.md) before staging.
+Install the exact GitHub release archive following the [installation guide](../README.md#install-v210); the unscoped npm name is unrelated. Do not reuse approvals from an earlier build. Pin the tag or a container digest and keep a pre-upgrade copy of your client configuration. Review the [tested scope](VALIDATION.md) before staging.
 
 ## Staging sign-off
 

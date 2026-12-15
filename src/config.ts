@@ -53,12 +53,28 @@ function set(s?: string) {
         throw new UserError('Use exact, comma-separated action names; wildcards are not supported.');
     return new Set(values);
 }
-const required = z.string().trim().min(1);
+function setting<T>(key: string, parse: () => T): T {
+    try {
+        return parse();
+    } catch {
+        throw new UserError(
+            `Missing or invalid ${key}. Check the active profile and the working directory of the MCP client.`
+        );
+    }
+}
+function required(env: NodeJS.ProcessEnv, key: string) {
+    return setting(key, () => z.string().trim().min(1).parse(env[key]));
+}
 const bool = z.enum(['true', 'false']);
 export function configuration(env: NodeJS.ProcessEnv): Config {
     const clientIds = parseClientIds(env.WHMCS_ALLOWED_CLIENT_IDS);
-    const testAccountWrites = bool.parse(env.WHMCS_TEST_ACCOUNT_WRITES ?? 'false') === 'true';
-    const testReuseCredential = bool.parse(env.WHMCS_TEST_REUSE_API_CREDENTIAL ?? 'false') === 'true';
+    const testAccountWrites =
+        setting('WHMCS_TEST_ACCOUNT_WRITES', () => bool.parse(env.WHMCS_TEST_ACCOUNT_WRITES ?? 'false')) ===
+        'true';
+    const testReuseCredential =
+        setting('WHMCS_TEST_REUSE_API_CREDENTIAL', () =>
+            bool.parse(env.WHMCS_TEST_REUSE_API_CREDENTIAL ?? 'false')
+        ) === 'true';
     if (
         testReuseCredential &&
         (!testAccountWrites || env.WHMCS_WRITE_IDENTIFIER !== undefined || env.WHMCS_WRITE_SECRET !== undefined)
@@ -85,10 +101,10 @@ export function configuration(env: NodeJS.ProcessEnv): Config {
     ) {
         throw new UserError('Client-restricted mode is read-only and cannot share a customer REST session.');
     }
-    const endpoint = adminEndpoint(required.parse(env.WHMCS_API_URL));
+    const endpoint = setting('WHMCS_API_URL', () => adminEndpoint(required(env, 'WHMCS_API_URL')));
     const read = {
-        identifier: required.parse(env.WHMCS_API_IDENTIFIER),
-        secret: required.parse(env.WHMCS_API_SECRET),
+        identifier: required(env, 'WHMCS_API_IDENTIFIER'),
+        secret: required(env, 'WHMCS_API_SECRET'),
         accesskey: env.WHMCS_ACCESS_KEY || undefined,
     };
     const config: Config = {
@@ -101,45 +117,51 @@ export function configuration(env: NodeJS.ProcessEnv): Config {
         allowed: env.WHMCS_ALLOWED_ACTIONS === undefined ? undefined : set(env.WHMCS_ALLOWED_ACTIONS),
         sensitive: set(env.WHMCS_SENSITIVE_ACTIONS),
         writes: set(env.WHMCS_WRITE_ACTIONS),
-        timeout: z.coerce
-            .number()
-            .int()
-            .min(500)
-            .max(60000)
-            .parse(env.WHMCS_TIMEOUT_MS ?? 15000),
-        responseBytes: z.coerce
-            .number()
-            .int()
-            .min(4096)
-            .max(16777216)
-            .parse(env.WHMCS_MAX_RESPONSE_BYTES ?? 2097152),
-        dateFormat: z
-            .enum(['DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD'])
-            .parse(env.WHMCS_DATE_FORMAT ?? 'DD/MM/YYYY'),
-        compliance: z.enum(['full', 'editable', 'editable-no-notes']).parse(env.WHMCS_COMPLIANCE ?? 'full'),
+        timeout: setting('WHMCS_TIMEOUT_MS', () =>
+            z.coerce
+                .number()
+                .int()
+                .min(500)
+                .max(60000)
+                .parse(env.WHMCS_TIMEOUT_MS ?? 15000)
+        ),
+        responseBytes: setting('WHMCS_MAX_RESPONSE_BYTES', () =>
+            z.coerce
+                .number()
+                .int()
+                .min(4096)
+                .max(16777216)
+                .parse(env.WHMCS_MAX_RESPONSE_BYTES ?? 2097152)
+        ),
+        dateFormat: setting('WHMCS_DATE_FORMAT', () =>
+            z.enum(['DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD']).parse(env.WHMCS_DATE_FORMAT ?? 'DD/MM/YYYY')
+        ),
+        compliance: setting('WHMCS_COMPLIANCE', () =>
+            z.enum(['full', 'editable', 'editable-no-notes']).parse(env.WHMCS_COMPLIANCE ?? 'full')
+        ),
         timezone: env.WHMCS_TIMEZONE ?? 'UTC',
-        audit: bool.parse(env.WHMCS_AUDIT ?? 'true') === 'true',
+        audit: setting('WHMCS_AUDIT', () => bool.parse(env.WHMCS_AUDIT ?? 'true')) === 'true',
     };
-    new Intl.DateTimeFormat('en-US', { timeZone: config.timezone });
-    if (bool.parse(env.WHMCS_READ_ONLY ?? 'true') === 'false') {
+    setting('WHMCS_TIMEZONE', () => new Intl.DateTimeFormat('en-US', { timeZone: config.timezone }));
+    if (setting('WHMCS_READ_ONLY', () => bool.parse(env.WHMCS_READ_ONLY ?? 'true')) === 'false') {
         if (!config.writes.size) throw new UserError('An explicit WHMCS_WRITE_ACTIONS list is required.');
         const write = testReuseCredential
             ? read
             : {
-                  identifier: required.parse(env.WHMCS_WRITE_IDENTIFIER),
-                  secret: required.parse(env.WHMCS_WRITE_SECRET),
+                  identifier: required(env, 'WHMCS_WRITE_IDENTIFIER'),
+                  secret: required(env, 'WHMCS_WRITE_SECRET'),
                   accesskey: read.accesskey,
               };
         if (!testReuseCredential && (write.identifier === read.identifier || write.secret === read.secret))
             throw new UserError('Use separate credentials for writes.');
-        const directory = required.parse(env.WHMCS_APPROVAL_DIR);
-        const keyFile = required.parse(env.WHMCS_APPROVAL_PUBLIC_KEY_FILE);
+        const directory = required(env, 'WHMCS_APPROVAL_DIR');
+        const keyFile = required(env, 'WHMCS_APPROVAL_PUBLIC_KEY_FILE');
         if (!isAbsolute(directory) || !isAbsolute(keyFile)) throw new UserError('Use absolute approval paths.');
-        const pem = readFileSync(keyFile, 'utf8').trim();
+        const pem = setting('WHMCS_APPROVAL_PUBLIC_KEY_FILE', () => readFileSync(keyFile, 'utf8').trim());
         if (!/^-----BEGIN PUBLIC KEY-----[A-Za-z0-9+/=\s]+-----END PUBLIC KEY-----$/.test(pem)) {
             throw new UserError('The server requires the public verification key only, never a signing key.');
         }
-        const publicKey = createPublicKey(pem);
+        const publicKey = setting('WHMCS_APPROVAL_PUBLIC_KEY_FILE', () => createPublicKey(pem));
         if (publicKey.asymmetricKeyType !== 'ed25519') throw new UserError('An Ed25519 approval key is required.');
         if (testAccountWrites) config.testScope = loadTestScope(keyFile, publicKey, endpoint);
         config.approval = { directory, publicKey };

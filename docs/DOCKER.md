@@ -6,14 +6,20 @@ This server uses MCP over **stdio**. Configure your MCP client to launch one att
 
 Copy `.env.example` to `.env`, restrict access to that file, and fill in `WHMCS_API_URL` (the HTTPS installation base URL, not `/includes/api.php`), `WHMCS_API_IDENTIFIER`, and `WHMCS_API_SECRET`. Set `WHMCS_ACCESS_KEY` only if your WHMCS installation requires it. Use a WHMCS API role limited to the read actions you need. Do not commit `.env`, put secrets in Docker build arguments, or embed them in MCP client arguments. Users with access to the Docker daemon can inspect container environment variables.
 
-If you already export the variables in the MCP client's environment, skip `.env` and use Docker `--env WHMCS_API_URL`, `--env WHMCS_API_IDENTIFIER`, and `--env WHMCS_API_SECRET` (and `--env WHMCS_ACCESS_KEY` if needed) in place of `--env-file`. A local Node launch can also load an optional `.env` from its working directory. With Docker, `--env-file` injects variables at runtime; it does not copy the file into the container.
+**Preserve the whole access policy.** Use a private `--env-file` containing the credentials **and** all policy settings for a single profile. Forwarding credentials alone can silently drop `WHMCS_ALLOWED_CLIENT_IDS`, `WHMCS_ALLOWED_ACTIONS` and `WHMCS_SENSITIVE_ACTIONS`. An omitted client list disables the local account restriction; an omitted action list enables every ordinary read. An empty client list is invalid, while an empty action list allows nothing. Never substitute empty defaults for unset values. Check discovery against the intended allowlist before making a live call.
+
+The Compose service below is for a single **unnamed, read-only admin profile**. Use `docker run --env-file` for named, customer REST or signed profiles; the Compose service does not forward those settings. Keep unrelated environment files and exported `WHMCS_*` overrides out of the Compose launch context. Docker injects variables at runtime; it does not copy the file into the container. A local Node launch instead reads an optional `.env` in the process working directory.
+
+### Verify before use
+
+For offline discovery, have a client run `docker run --init -i --rm --read-only --network=none whmcs-mcp-server --discover support` using a local build. To validate a **real** configuration locally, run `docker run --init --rm --read-only --network=none --env-file /absolute/path/to/.env whmcs-mcp-server --doctor`. Verify the expected mode and counts, then start without flags and compare `tools/list` with your intended policy. Preview metadata does not validate deployment settings.
 
 ## Run with Docker or Compose
 
-The published release image is `ghcr.io/scarecr0w12/whmcs-mcp-tool:2.0.0`. It targets `linux/amd64` and `linux/arm64`. Pin a version or digest for production. `main` is a development build; `latest` tracks the most recent stable release. GHCR may require package read access.
+The versioned release image is `ghcr.io/scarecr0w12/whmcs-mcp-tool:2.1.0`. It targets `linux/amd64` and `linux/arm64`. Pin a version or digest for production. `main` is a development build; `latest` tracks the most recent stable release. GHCR may require package read access.
 
 ```sh
-docker run --init -i --rm --read-only --env-file .env ghcr.io/scarecr0w12/whmcs-mcp-tool:2.0.0
+docker run --init -i --rm --read-only --env-file .env ghcr.io/scarecr0w12/whmcs-mcp-tool:2.1.0
 ```
 
 The examples below use a local build:
@@ -30,7 +36,7 @@ Have your MCP client launch the following command. Substitute an absolute `.env`
 docker run --init -i --rm --read-only --env-file .env whmcs-mcp-server
 ```
 
-For the published image, replace the last argument with `ghcr.io/scarecr0w12/whmcs-mcp-tool:<version>` (for example, `:2.0.0`). Prefer a version tag or digest over `:latest`.
+For the published image, replace the last argument with `ghcr.io/scarecr0w12/whmcs-mcp-tool:<version>` (for example, `:2.1.0`). Prefer a version tag or digest over `:latest`.
 
 Compose v2 can build and launch the same stdio server from the checkout. Compose reads the required variables from your environment or project `.env`; `--env-file /absolute/path/to/.env` before `run` selects a different file. For clients launched elsewhere, put `--project-directory /absolute/path/to/checkout` before `run`.
 
@@ -90,6 +96,7 @@ In a development checkout with dependencies already installed, you can verify th
 
 ```sh
 node scripts/check-package.mjs --docker whmcs-mcp-server
+node scripts/check-docker-policy.mjs whmcs-mcp-server
 ```
 
-This does not call any WHMCS tool or validate live WHMCS credentials.
+The policy check uses the fictional restricted example from [Configuration](CONFIGURATION.md), not your environment file. It compares the full SDK catalog from the file, the resolved Compose settings and explicit forwarding of the complete example. Neither check calls WHMCS or validates live credentials.

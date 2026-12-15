@@ -37,7 +37,8 @@ export function scopedInput(tool: Tool): z.ZodType {
     for (const alias of fields) if (alias !== scope) delete tightened[alias];
     delete tightened.all_clients;
     delete tightened.all;
-    if (tool.action === 'GetClientsDetails') delete tightened.email;
+    // Guest ticket searches cannot be combined with a mandatory client account.
+    if (tool.action === 'GetClientsDetails' || tool.action === 'GetTickets') delete tightened.email;
     if (tool.action === 'GetTransactions') delete tightened.transid;
     if (tool.action === 'GetTicket') {
         delete tightened.ticketnum;

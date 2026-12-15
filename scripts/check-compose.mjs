@@ -10,13 +10,19 @@ for (const ids of [undefined, '71,82', '']) {
         WHMCS_API_SECRET: 'placeholder',
         WHMCS_READ_ONLY: 'false',
     };
-    if (ids !== undefined) env.WHMCS_ALLOWED_CLIENT_IDS = ids;
+    if (ids !== undefined) {
+        env.WHMCS_ALLOWED_CLIENT_IDS = ids;
+        env.WHMCS_ALLOWED_ACTIONS = ids ? 'GetInvoices,GetClientsDetails' : '';
+        env.WHMCS_SENSITIVE_ACTIONS = ids ? 'GetInvoices' : '';
+    }
     const output = execFileSync('docker', ['compose', '--env-file', devNull, 'config', '--format', 'json'], {
         encoding: 'utf8',
         env,
     });
     const service = JSON.parse(output).services['whmcs-mcp-server'];
-    assert.equal(service.environment.WHMCS_ALLOWED_CLIENT_IDS ?? undefined, ids);
+    for (const key of ['WHMCS_ALLOWED_CLIENT_IDS', 'WHMCS_ALLOWED_ACTIONS', 'WHMCS_SENSITIVE_ACTIONS']) {
+        assert.equal(service.environment[key] ?? undefined, env[key], key);
+    }
     assert.equal(service.environment.WHMCS_READ_ONLY, 'true');
     assert.equal(service.read_only, true);
     assert.equal(service.stdin_open, true);

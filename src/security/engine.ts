@@ -8,6 +8,8 @@ import { TestWrites } from './test-writes.js';
 import { AccountScope } from './accounts.js';
 import { WhmcsApiClient } from '../whmcs-client.js';
 import { project } from '../client/responses.js';
+import { catalog } from '../catalog/index.js';
+import { writeReceipt } from '../catalog/receipts.js';
 import { UnknownOutcome, UserError, type Context, type Params, type Tool } from '../types.js';
 
 const digest = (data: string) => createHash('sha256').update(data).digest('hex');
@@ -94,6 +96,15 @@ export class Engine {
                 if (!tool || !this.enabled(tool))
                     throw new UserError('Test profile missing a required read or sensitive grant.');
             }
+        }
+    }
+    // Check the final projection (including resource reads) before a success is
+    // audited. A malformed acknowledgement is never permission to repeat a write.
+    private checkResult(tool: Tool, result: Params) {
+        const output = tool.write ? writeReceipt(tool.action, !!this.testWrites) : catalog[tool.name]?.output;
+        if (!output?.safeParse(result).success) {
+            if (tool.write) throw new UnknownOutcome();
+            throw new UserError('Result withheld: the response does not match the expected output schema.');
         }
     }
     private permitted(t: Tool): boolean {
@@ -190,6 +201,7 @@ export class Engine {
                     },
                     assertActive
                 );
+                this.checkResult(tool, result);
                 state = 'success';
                 return result;
             }
@@ -240,6 +252,7 @@ export class Engine {
                 if (tool.write) throw new UnknownOutcome();
                 throw new UserError('Result exceeds output limit. Narrow the request.');
             }
+            this.checkResult(tool, result);
             state = 'success';
             return result;
         } catch (error) {

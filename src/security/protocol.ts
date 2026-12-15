@@ -6,6 +6,10 @@ import { Transform, type TransformCallback } from 'node:stream';
 // The SDK may include caller-provided tool names or invalid keys in validation
 // exceptions. Only return tool error strings deliberately issued by this application.
 export class SafeServer extends McpServer {
+    private readonly hints = new Map<string, string>();
+    validationHint(name: string, hint: string) {
+        this.hints.set(name, hint);
+    }
     private readonly notices = new Map<RequestId, string>();
     private readonly clearOnClose = new Set<() => void>();
     cleanup(fn: () => void) {
@@ -49,7 +53,20 @@ export class SafeServer extends McpServer {
     override async connect(transport: Transport) {
         const wrapper: Transport = {
             start: async () => {
-                transport.onmessage = (message, extra) => wrapper.onmessage?.(message, extra);
+                transport.onmessage = (message, extra) => {
+                    // The SDK rejects invalid arguments before invoking our handler. Use
+                    // only curated hints for enabled names; never echo raw SDK errors.
+                    if (
+                        'id' in message &&
+                        'method' in message &&
+                        message.method === 'tools/call' &&
+                        typeof message.params?.name === 'string'
+                    ) {
+                        const hint = this.hints.get(message.params.name);
+                        if (hint) this.notice(message.id, hint);
+                    }
+                    wrapper.onmessage?.(message, extra);
+                };
                 transport.onerror = () => wrapper.onerror?.(new Error('MCP transport error.'));
                 transport.onclose = () => {
                     this.notices.clear();

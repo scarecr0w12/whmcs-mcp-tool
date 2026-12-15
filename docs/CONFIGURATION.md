@@ -7,6 +7,12 @@
 3. Use a secret manager or a private `.env` file in a trusted working directory. The server loads it quietly without replacing existing environment variables. Unset blank host variables instead of passing empty strings. Do not expose this process to end customers. A process represents one installation, one permission profile and one trusted operator group. Read filters are not tenant authorization.
 4. Start with `cp .env.example .env` and `chmod 600 .env`, customize the values, and have the MCP client launch `node dist/index.js`. Startup validates settings locally; it does not prove connectivity. Confirm discovery before an authorized staging read. Only JSON-RPC goes to stdout.
 
+## Diagnostics and discovery
+
+- `whmcs-mcp-server --doctor` loads the same configuration as normal startup, including any selected installation profile. It checks local settings and policy (including the verifier files when signed mode is enabled), reports the mode and effective read/write counts on **stderr**, then exits. Exit 0 means local startup succeeded, not that the upstream endpoint, role, service-password file or IP rule was tested. An intentionally empty action list is valid but warns. Exit 1 indicates a startup problem. Check the reported key under the selected prefix, operating directory and environment precedence. Do not share raw credentials or config output.
+- `whmcs-mcp-server --discover [profile]` serves a **synthetic** stdio catalog, not a check of currently granted permissions. It ignores your `.env` and WHMCS settings, supports only [read-only recipes](PROFILES.md), defaults to `starter`, and rejects all tool execution and resource reads. Use `--help` for available names. The preview cannot be switched into operational mode by a request.
+- To verify real connectivity, use a read role limited to `GetCurrencies`, set `WHMCS_ALLOWED_ACTIONS=GetCurrencies`, start without flags and request `whmcs_get_currencies` with `{}` in the MCP client. Check `result` and `currencies.currency` rather than assuming discovery contacted WHMCS.
+
 ## Settings
 
 - `WHMCS_API_URL` is the canonical HTTPS installation root, including a subdirectory if applicable. No credentials, queries, fragments or redirecting aliases. The server appends `/includes/api.php`. `WHMCS_API_IDENTIFIER` and `WHMCS_API_SECRET` are the read credential, not an admin login.

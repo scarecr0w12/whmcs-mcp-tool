@@ -45,6 +45,9 @@ jobs:
       - name: Build and test
         run: npm test
 
+      - name: Validate MCP examples, descriptions, outputs and profile snapshots
+        run: node scripts/check-catalog.mjs
+
       - name: Check generated docs
         if: matrix.node-version == '24.x'
         run: npm run docs:check

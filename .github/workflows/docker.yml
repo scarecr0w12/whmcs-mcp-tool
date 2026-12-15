@@ -39,7 +39,9 @@ jobs:
         run: docker build --tag whmcs-mcp-server:smoke .
 
       - name: Verify stdio with networking disabled
-        run: node scripts/check-package.mjs --docker whmcs-mcp-server:smoke
+        run: |
+          node scripts/check-package.mjs --docker whmcs-mcp-server:smoke
+          node scripts/check-docker-policy.mjs whmcs-mcp-server:smoke
 
   build:
     needs: smoke

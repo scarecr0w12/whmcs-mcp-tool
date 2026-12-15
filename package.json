@@ -1,6 +1,6 @@
 {
   "name": "whmcs-mcp-server",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Read-only by default WHMCS 9.x MCP server with scoped tools, signed write approvals and isolated REST v2 reads",
   "type": "module",
   "main": "dist/index.js",
@@ -19,6 +19,8 @@
     "prepack": "npm run clean && npm run build",
     "docs": "npm run build && node scripts/docs.mjs",
     "docs:check": "npm run build && node scripts/docs.mjs --check",
+    "catalog:check": "npm run build && node scripts/check-catalog.mjs",
+    "catalog:update": "npm run build && node scripts/check-catalog.mjs --update",
     "test:package": "node scripts/check-package.mjs",
     "docker:build": "docker build -t whmcs-mcp-server .",
     "docker:run": "docker run -i --rm --env-file .env whmcs-mcp-server",
@@ -69,6 +71,8 @@
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
     "prettier": "^3.10.2",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"

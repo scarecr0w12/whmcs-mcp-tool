@@ -1,7 +1,7 @@
 {
   "$schema": "https://glama.ai/mcp/schemas/server.json",
   "name": "WHMCS MCP Server",
-  "description": "WHMCS 9.x over stdio: 81 admin tools, 3 isolated REST reads, 11 resources, and signed approvals. Read-only by default.",
+  "description": "WHMCS 9.x over stdio for hosting, billing, tickets and domains. Read-only by default, with scoped profiles, typed results, offline previews and signed write approvals.",
   "maintainers": [
     "scarecr0w12"
   ],
@@ -16,7 +16,7 @@
     "automation",
     "docker"
   ],
-  "docker_image": "ghcr.io/scarecr0w12/whmcs-mcp-tool:2.0.0",
+  "docker_image": "ghcr.io/scarecr0w12/whmcs-mcp-tool:2.1.0",
   "capabilities": {
     "tools": true,
     "prompts": true,

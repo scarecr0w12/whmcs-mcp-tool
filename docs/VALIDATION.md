@@ -1,8 +1,12 @@
-# WHMCS MCP Server 2.0.0 — validation and limits
+# WHMCS MCP Server 2.1.0 — validation and limits
 
 This describes evidence for this release, not a guarantee about another installation, gateway, registrar or hook. No live API credentials, customer records, signing keys or approval requests are test fixtures or distribution assets.
 
-## Live WHMCS 9.1.x checks
+## 2.1.0 scope
+
+The 2.1.0 changes are verified **offline**. `npm run catalog:check` compares the MCP SDK’s actual `tools/list` definitions with synthetic argument/result pairs for 81 admin and 3 customer REST tools, tests strict fields and empty-input agreement, and verifies snapshots for ten read-only recipes plus approved-admin and signed-test configurations. It makes no calls to a remote server and does not grade the project on Glama. An actual external score depends on the indexed build and profile. `--doctor` does not validate upstream permissions and `--discover` cannot run a tool.
+
+## Prior live WHMCS 9.1.x checks (2.0.0 only)
 
 - The admin API responded to scoped requests for currencies, payment methods, ticket statuses, departments, catalog and pricing, registrars, server summaries, module queue entries, order statuses, template metadata and account groups. Product group IDs are inferred from returned products; empty groups cannot be inferred.
 - Designated test accounts were used to check ownership, client statistics and linked users, services, domain expiry windows, ticket pagination and replies. An unknown expiry date stays unknown. Global customer searches and intentionally wrong-owner cases were tested offline.
@@ -13,7 +17,7 @@ This describes evidence for this release, not a guarantee about another installa
 
 `npm test` uses fabricated fixtures for the complete write-denial matrix, scoped requests, mixed owners, malformed responses, cancellation, deadlines, duplicate detection, signed approvals and simulated writes. New accounts, changes to account notes, draft invoices, quotes, payments, account credit, emails, domain or service operations and the customer REST session adapter have **not** been validated as live mutations. The release's portable policy-file checks are tested offline. No test requires live secrets.
 
-Use `npm run format:check`, `npm run lint`, `npm test`, `npm run docs:check` and `npm run test:package` from a clean checkout after `npm ci`. The package check installs the built tarball in a temporary consumer and confirms stdio discovery is read-only. The [Docker smoke check](DOCKER.md#troubleshoot-without-contacting-whmcs) runs without network access.
+Use `npm run format:check`, `npm run lint`, `npm test`, `npm run catalog:check`, `npm run docs:check` and `npm run test:package` from a clean checkout after `npm ci`. The package check installs the built tarball in a temporary consumer and confirms stdio discovery is read-only. The [Docker smoke check](DOCKER.md#troubleshoot-without-contacting-whmcs) runs without network access.
 
 ## Before enabling writes
 

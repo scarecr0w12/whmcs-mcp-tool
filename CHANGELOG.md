@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-14
+
+### Added
+
+- Meaningful titles, purpose-specific instructions, input field descriptions, typed success schemas and synthetic request/response examples for all 84 definitions. [API reference](docs/API_REFERENCE.md).
+- [Ten read-only recipes](docs/PROFILES.md) for admin and isolated customer modes. `--discover [profile]` previews metadata without loading credentials or allowing calls. `--doctor` checks the deployed configuration locally without reporting secrets.
+- SDK discovery snapshots, argument and result contract checks, quality gates and network-disabled Docker policy comparisons in CI.
+
+### Fixed
+
+- Removed the credential-only Docker shortcut that could discard account and action limits. Use the complete [environment policy](docs/DOCKER.md).
+- Publish conditional selector requirements, omit the unusable guest filter from account-scoped ticket lists, and give safe hints without echoing submitted input. Preserve read-only defaults and independent operator approvals.
+- Verify projected success results before returning them. Reconcile uncertain write results before any new attempt. [Upgrade and validation](docs/MIGRATION.md).
+
 ## [2.0.0] - 2026-12-13
 
 ### Breaking changes
@@ -184,7 +198,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Environment variable configuration via dotenv
 - VS Code MCP integration configuration
 
-[Unreleased]: https://github.com/scarecr0w12/whmcs-mcp-tool/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/scarecr0w12/whmcs-mcp-tool/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/scarecr0w12/whmcs-mcp-tool/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/scarecr0w12/whmcs-mcp-tool/compare/v1.2.1...v2.0.0
 [1.2.1]: https://github.com/scarecr0w12/whmcs-mcp-tool/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/scarecr0w12/whmcs-mcp-tool/compare/v1.1.0...v1.2.0
