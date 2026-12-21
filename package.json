@@ -63,7 +63,7 @@
     "CONTRIBUTING.md"
   ],
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "decimal.js": "^10.6.0",
     "dotenv": "^17.4.2",
     "php-serialize": "^5.1.3",
